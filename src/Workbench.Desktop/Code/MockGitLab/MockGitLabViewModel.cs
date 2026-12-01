@@ -99,8 +99,8 @@ public sealed class MockGitLabViewModel : INotifyPropertyChanged
     public ICommand ApproveCommand => Do(() => _gitLab.Approve(_project, MergeRequest!.Iid, _actingAs), () => $"Approved by {_actingAs}.");
     public ICommand MergeCommand => Do(() => _gitLab.Merge(_project, MergeRequest!.Iid), () => "Merged. The issue closed with it.");
     public ICommand CloseMergeRequestCommand => Do(() => _gitLab.CloseMergeRequest(_project, MergeRequest!.Iid), () => "Merge request closed.");
-    public ICommand RunPipelineCommand => new RelayCommand(() => _ = RunPipelineAsync());
-    public ICommand ResetCommand => new RelayCommand(() => { _gitLab.Reset(); _selected = null; Rebuild(); Message = "The demo GitLab was reset to its starting issues."; });
+    public ICommand RunPipelineCommand => field ??= new RelayCommand(() => _ = RunPipelineAsync());
+    public ICommand ResetCommand => field ??= new RelayCommand(() => { _gitLab.Reset(); _selected = null; Rebuild(); Message = "The demo GitLab was reset to its starting issues."; });
 
     // Opens the window on a particular issue (from a link on Levy's Intake page).
     public void Select(string project, int iid)

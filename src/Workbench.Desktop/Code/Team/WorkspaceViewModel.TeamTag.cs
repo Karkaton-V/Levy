@@ -32,8 +32,8 @@ public sealed partial class WorkspaceViewModel
     public string TagMessage { get => _tagMessage; private set { _tagMessage = value; Raise(); } }
     public bool TagFailed { get => _tagFailed; private set { _tagFailed = value; Raise(); } }
 
-    public ICommand SaveTagCommand => new RelayCommand(() => _ = SaveTagAsync(_draftTagIcon?.Key, _draftTagText));
-    public ICommand ClearTagCommand => new RelayCommand(() => _ = SaveTagAsync(null, ""));
+    public ICommand SaveTagCommand => field ??= new RelayCommand(() => _ = SaveTagAsync(_draftTagIcon?.Key, _draftTagText));
+    public ICommand ClearTagCommand => field ??= new RelayCommand(() => _ = SaveTagAsync(null, ""));
 
     // Everyone reads the tag (their own card shows it); a failure just leaves the card without one.
     async Task LoadTagAsync()

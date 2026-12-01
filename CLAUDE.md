@@ -1,11 +1,11 @@
 # Levy (Valuation Workbench)
 
-C#/.NET 8 WPF desktop app for mass appraisal, built as a portfolio piece for tax-assessor software roles. Solution: `ValuationWorkbench.sln`; app assembly `ValuationWorkbench`, namespace `Workbench.Desktop`.
+C#/.NET 11 WPF desktop app for mass appraisal, built as a portfolio piece for tax-assessor software roles. Solution: `ValuationWorkbench.sln`; app assembly `ValuationWorkbench`, namespace `Workbench.Desktop`.
 
 Work in progress is described in `docs/HANDOFF.md`. Read it before starting.
 
 ## Projects
-- `src/Workbench.Engine`: valuation rules language, valuer, IAAO ratio study (median, COD, PRD). Plain .NET 8, no UI.
+- `src/Workbench.Engine`: valuation rules language, valuer, IAAO ratio study (median, COD, PRD). Plain .NET 11, no UI.
 - `src/Workbench.Desktop`: WPF app (AvalonEdit for the rules editor, Mapsui for the parcel map).
 - `tests/Workbench.Engine.Tests`: xUnit tests for the engine.
 

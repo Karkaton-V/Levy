@@ -36,7 +36,7 @@ public sealed partial class WorkspaceViewModel
 
     // Asks the main window to open the Mock GitLab window, on an issue when given one.
     public event Action<string?, int?>? MockGitLabRequested;
-    public ICommand OpenMockGitLabCommand => new RelayCommand(() => MockGitLabRequested?.Invoke(Intake.Draft?.GitlabProject, Intake.Draft?.GitlabIid));
+    public ICommand OpenMockGitLabCommand => field ??= new RelayCommand(() => MockGitLabRequested?.Invoke(Intake.Draft?.GitlabProject, Intake.Draft?.GitlabIid));
 
     // A GitLab link on Intake: in mock mode it opens the Mock GitLab window instead of the browser.
     public bool OpenInMock(Uri link)
@@ -59,9 +59,9 @@ public sealed partial class WorkspaceViewModel
         : $"Not connected to {new Uri(_gitLab.Url).Host}";
     public bool NeedsGitLab => !GitLabReady;
 
-    public ICommand SendToGitLabCommand => new RelayCommand(() => _ = SendToGitLabAsync());
-    public ICommand RefreshGitLabCommand => new RelayCommand(() => _ = RefreshFromGitLabAsync());
-    public ICommand ConnectGitLabCommand => new RelayCommand(() => _ = ConnectGitLabAsync());
+    public ICommand SendToGitLabCommand => field ??= new RelayCommand(() => _ = SendToGitLabAsync());
+    public ICommand RefreshGitLabCommand => field ??= new RelayCommand(() => _ = RefreshFromGitLabAsync());
+    public ICommand ConnectGitLabCommand => field ??= new RelayCommand(() => _ = ConnectGitLabAsync());
 
     RecordPage<IssueReport> CreateIntake() => new(this, new PageRules<IssueReport>(
         Noun: "request",

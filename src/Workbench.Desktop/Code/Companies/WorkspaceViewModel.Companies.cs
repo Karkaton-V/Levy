@@ -25,7 +25,7 @@ public sealed partial class WorkspaceViewModel
     public bool AssignFailed { get => _assignFailed; private set { _assignFailed = value; Raise(); } }
     public bool HasAssignMessage => _assignMessage.Length > 0;
     public string AssignLabel => _assigning ? "Adding…" : "Add to company";
-    public ICommand AssignCommand => new RelayCommand(() => _ = AssignAsync());
+    public ICommand AssignCommand => field ??= new RelayCommand(() => _ = AssignAsync());
 
     RecordPage<Company> CreateCompanies()
     {
