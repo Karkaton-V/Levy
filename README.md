@@ -9,11 +9,11 @@ A Windows desktop app for property tax assessors. It has two sides:
 - **Valuation:** mass appraisal where the valuation rules are code. Edit them, press Run, and see the effect on a parcel map, an IAAO ratio study and tax bills.
 - **Workflow:** jobs, projects, a scrum board, tasks, clients and reports for the office, plus bug reports and feature requests that flow to the developers in GitLab and back.
 
-Built with C# / .NET 8 and WPF, with Supabase (Postgres, Auth, row-level security) behind it. It's a portfolio piece for government-software roles. It's set in Shreveport, Louisiana, and every name, value and sale in it is made up.
+Built with C# / .NET 11 and WPF, with Supabase (Postgres, Auth, row-level security) behind it. It's a portfolio piece for government-software roles. It's set in Shreveport, Louisiana, and every name, value and sale in it is made up.
 
 ## Run it
 
-1. Open `ValuationWorkbench.sln` in JetBrains Rider (or Visual Studio) on Windows with the .NET 8 SDK or newer.
+1. Open `ValuationWorkbench.sln` in JetBrains Rider (or Visual Studio) on Windows with the .NET 11 SDK or newer.
 2. Run the `Workbench.Desktop` configuration.
 3. Choose **Create account**, and leave **Company code** blank. You get an office of your own with sample clients, jobs, projects, tasks and reports. You're its admin.
 4. On **Rules**, change `LandRate.N-04 = 9.00` to `11.50` and press F5, then look at **Parcel map** and **Compare runs**.
@@ -74,7 +74,7 @@ Built with C# / .NET 8 and WPF, with Supabase (Postgres, Auth, row-level securit
 
 | Part | What it is |
 |---|---|
-| `src/Workbench.Engine` | The rules parser, cost-approach valuation with a step-by-step trace, the ratio study (median, COD, PRD) and sample parcels. Plain .NET 8, no UI. |
+| `src/Workbench.Engine` | The rules parser, cost-approach valuation with a step-by-step trace, the ratio study (median, COD, PRD) and sample parcels. Plain .NET 11, no UI. |
 | `src/Workbench.Desktop` | The WPF app. |
 | `tests/Workbench.Engine.Tests` | xUnit tests for the engine. |
 | `supabase/migrations` | The database: tables, row-level security, the functions the app calls, triggers for sign-up, the activity log and request stamping. |

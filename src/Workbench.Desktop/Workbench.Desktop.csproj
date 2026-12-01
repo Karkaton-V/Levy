@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,12 +12,13 @@
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <!-- The Levy app icon for the exe, its shortcuts, and (by default) every window and its taskbar button. Built by docs/brand/build-icon.ps1. -->
     <ApplicationIcon>Assets/App/levy.ico</ApplicationIcon>
+    <!-- WFO2000 (new in .NET 11) flags getters that return a new object. The ones left are status chips: small records rebuilt from the row's current values on purpose. -->
+    <NoWarn>$(NoWarn);WFO2000</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
     <PackageReference Include="Mapsui.Wpf" Version="5.0.2" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>

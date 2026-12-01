@@ -27,8 +27,8 @@ public sealed partial class WorkspaceViewModel
     public bool TeamFailed { get => _teamFailed; private set { _teamFailed = value; Raise(); } }
     public bool HasTeamMessage => _teamMessage.Length > 0;
 
-    public ICommand AwardBadgeCommand => new RelayCommand(() => _ = AwardBadgeAsync());
-    public ICommand RevokeBadgeCommand => new ParameterCommand(award => { if (award is BadgeAward a) _ = RevokeBadgeAsync(a); });
+    public ICommand AwardBadgeCommand => field ??= new RelayCommand(() => _ = AwardBadgeAsync());
+    public ICommand RevokeBadgeCommand => field ??= new ParameterCommand(award => { if (award is BadgeAward a) _ = RevokeBadgeAsync(a); });
 
     // Called once Team exists: the badge section follows whoever is open in the form.
     void FollowTeamDraft() => Team.PropertyChanged += (_, e) =>

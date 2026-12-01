@@ -13,8 +13,8 @@ public sealed partial class WorkspaceViewModel
     public string AdminMessage { get => _adminMessage; private set { _adminMessage = value; Raise(); Raise(nameof(HasAdminMessage)); } }
     public bool HasAdminMessage => _adminMessage.Length > 0;
 
-    public ICommand ApproveCommand => new RelayCommand(() => Decide("active"));
-    public ICommand RejectCommand => new RelayCommand(() => Decide("rejected"));
+    public ICommand ApproveCommand => field ??= new RelayCommand(() => Decide("active"));
+    public ICommand RejectCommand => field ??= new RelayCommand(() => Decide("rejected"));
 
     RecordPage<Member> CreateTeam()
     {

@@ -161,7 +161,7 @@ None of this has been run on Windows yet. The XAML parses, every resource key re
   - Hide the summary strip and the Run button on workflow pages, and show the organization name as the subtitle.
 
 ### 5. CI/CD (`.github/workflows/ci.yml`)
-- Job `build`: `windows-latest`, `actions/setup-dotnet@v4` (8.0.x), `dotnet build ValuationWorkbench.sln -c Release`, then `dotnet test tests/Workbench.Engine.Tests -c Release`. Runs on every push and PR.
+- Job `build`: `windows-latest`, `actions/setup-dotnet@v4` (11.0.x), `dotnet build ValuationWorkbench.sln -c Release`, then `dotnet test tests/Workbench.Engine.Tests -c Release`. Runs on every push and PR.
 - Job `database-check`: `ubuntu-latest`, `supabase/setup-cli@v1`, then `supabase db start`, which applies every migration to a local Postgres and catches SQL errors before merge. Runs on PRs.
 - Job `deploy-database`: runs on push to `main` after `build`. It runs `supabase link --project-ref hrzalbzhskbjninplrlu`, then `supabase db push`, with env `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`.
 - The owner has to add those two repository secrets in GitHub (Settings â†’ Secrets and variables â†’ Actions).
