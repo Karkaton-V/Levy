@@ -212,7 +212,54 @@ public sealed class SupabaseClient
         finally { _refreshing.Release(); }
     }
 
-    void Accept(JsonElement json)
+    // Forgot password, step 1: Supabase emails a reset link. Opening it on this PC comes back to a local address with a one-time code
+    // (PKCE, like GitLab sign-in); if the browser ends up somewhere else, the address it shows can be pasted into Levy instead.
+    public async Task<PasswordReset> StartPasswordResetAsync(string email, int callbackPort)
+    {
+        var reset = new PasswordReset(Base64Url(RandomNumberGenerator.GetBytes(32)), $"http://localhost:{callbackPort}/reset/");
+        var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(reset.Verifier)));
+        using (await SendAsync(HttpMethod.Post, $"auth/v1/recover?redirect_to={Uri.EscapeDataString(reset.Callback)}",
+                   new { email, code_challenge = challenge, code_challenge_method = "s256" }, authorize: false)) { }
+        reset.Listen();
+        return reset;
+    }
+
+    // Step 2: waits for the reset link to arrive at the local address and returns its code.
+    public static async Task<string> WaitForResetCodeAsync(PasswordReset reset, CancellationToken cancel)
+    {
+        if (reset.Listener is null) throw new SupabaseException("Levy can't listen for the link on this PC. Paste the link's address instead.");
+        var context = await reset.Listener.GetContextAsync().WaitAsync(cancel);
+        var code = context.Request.QueryString["code"];
+        var problem = context.Request.QueryString["error_description"];
+        await Reply(context, code is null ? "That reset link didn't work. Go back to Levy and send a new one." : "Link received. Go back to Levy to choose your new password.");
+        return code ?? throw new SupabaseException(problem is { Length: > 0 } ? Sentence(problem.Replace('+', ' ')) : "That reset link didn't work. Send a new one.");
+    }
+
+    // The code from a pasted link (or a bare code), or null when there isn't one.
+    public static string? ResetCodeFrom(string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return null;
+        if (!Uri.TryCreate(text, UriKind.Absolute, out var link)) return text.Contains(' ') ? null : text;
+        var query = System.Web.HttpUtility.ParseQueryString(link.Query);
+        return query["code"] is { Length: > 0 } code ? code : null;
+    }
+
+    // Step 3: swaps the code for a session, sets the new password, and only then keeps the session, so a reset left halfway doesn't sign anyone in.
+    public async Task FinishPasswordResetAsync(PasswordReset reset, string code, string newPassword)
+    {
+        using (var reply = await SendAsync(HttpMethod.Post, "auth/v1/token?grant_type=pkce", new { auth_code = code, code_verifier = reset.Verifier }, authorize: false))
+            Accept(await reply.Content.ReadFromJsonAsync<JsonElement>(Json), save: false);
+        try { await ChangePasswordAsync(newPassword); }
+        catch
+        {
+            Session = null;
+            throw;
+        }
+        TokenStore.SaveSession(Session!.RefreshToken);
+    }
+
+    void Accept(JsonElement json, bool save = true)
     {
         var expiresAt = json.TryGetProperty("expires_at", out var at) && at.ValueKind == JsonValueKind.Number
             ? DateTimeOffset.FromUnixTimeSeconds(at.GetInt64())
@@ -222,7 +269,7 @@ public sealed class SupabaseClient
             json.GetProperty("refresh_token").GetString()!,
             expiresAt,
             json.GetProperty("user").Deserialize<AuthUser>(Json)!);
-        TokenStore.SaveSession(Session.RefreshToken);
+        if (save) TokenStore.SaveSession(Session.RefreshToken);
         // Only a GitLab sign-in carries GitLab's own token; Supabase doesn't send its expiry, and GitLab's tokens last two hours.
         if (json.TryGetProperty("provider_token", out var provider) && provider.ValueKind == JsonValueKind.String && provider.GetString() is { Length: > 0 } token)
         {
@@ -382,4 +429,23 @@ public sealed class SupabaseClient
             File.WriteAllBytes(file, ProtectedData.Protect(Encoding.UTF8.GetBytes(text), null, DataProtectionScope.CurrentUser));
         }
     }
+}
+
+// A password reset in progress: the PKCE verifier and the local address the emailed link comes back to.
+public sealed class PasswordReset(string verifier, string callback) : IDisposable
+{
+    public string Verifier { get; } = verifier;
+    public string Callback { get; } = callback;
+    public HttpListener? Listener { get; private set; }
+
+    // Listens for the link; if the port is taken, pasting the link still works.
+    public void Listen()
+    {
+        var listener = new HttpListener();
+        listener.Prefixes.Add(Callback);
+        try { listener.Start(); Listener = listener; }
+        catch (HttpListenerException) { listener.Close(); }
+    }
+
+    public void Dispose() => Listener?.Close();
 }
