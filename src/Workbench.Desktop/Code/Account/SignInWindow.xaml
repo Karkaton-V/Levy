@@ -39,8 +39,9 @@
             </DockPanel>
         </Border>
 
-        <!-- Form. -->
-        <StackPanel Grid.Column="1" Width="340" VerticalAlignment="Center">
+        <!-- Form: sign in / create account, or the forgot-password steps in its place. -->
+        <Grid Grid.Column="1" Width="340" VerticalAlignment="Center">
+        <StackPanel x:Name="SignInPanel">
             <TextBlock x:Name="Heading" Style="{StaticResource FormTitle}" Text="Welcome back" />
             <TextBlock x:Name="Subheading" Style="{StaticResource FormSubtitle}" Text="Sign in to your workspace." />
 
@@ -61,7 +62,11 @@
             <TextBlock Text="Email" Style="{StaticResource FormLabel}" />
             <TextBox x:Name="EmailBox" Style="{StaticResource Input}" Tag="you@office.gov" AutomationProperties.Name="Email" />
 
-            <TextBlock Text="Password" Style="{StaticResource FormLabel}" />
+            <DockPanel>
+                <Button x:Name="ForgotLink" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Forgot password?" Click="Forgot_Click"
+                        VerticalAlignment="Bottom" Margin="0,0,0,6" />
+                <TextBlock Text="Password" Style="{StaticResource FormLabel}" />
+            </DockPanel>
             <PasswordBox x:Name="PasswordBox" Style="{StaticResource PasswordInput}" AutomationProperties.Name="Password" />
 
             <TextBlock x:Name="ErrorLine" Style="{StaticResource ErrorText}" Margin="0,14,0,0" Visibility="Collapsed" />
@@ -86,5 +91,41 @@
                 <TextBlock x:Name="GitLabText" Text="Sign in with GitLab" />
             </Button>
         </StackPanel>
+
+        <!-- Forgot password: 1 email → 2 the emailed link comes back (or is pasted) → 3 a new password, then signed in. -->
+        <StackPanel x:Name="ResetPanel" Visibility="Collapsed">
+            <TextBlock Style="{StaticResource FormTitle}" Text="Reset your password" />
+            <TextBlock x:Name="ResetSubheading" Style="{StaticResource FormSubtitle}" Text="Enter the email you sign in with, and we'll email you a reset link." />
+
+            <StackPanel x:Name="ResetEmailStep" Margin="0,10,0,0">
+                <TextBlock Text="Email" Style="{StaticResource FormLabel}" />
+                <TextBox x:Name="ResetEmailBox" Style="{StaticResource Input}" Tag="you@office.gov" AutomationProperties.Name="Reset email" />
+            </StackPanel>
+
+            <StackPanel x:Name="ResetLinkStep" Margin="0,10,0,0" Visibility="Collapsed">
+                <TextBlock Text="Opened the link somewhere else?" Style="{StaticResource FormLabel}" />
+                <TextBox x:Name="ResetLinkBox" Style="{StaticResource Input}" Tag="Paste the address your browser shows" AutomationProperties.Name="Reset link" />
+            </StackPanel>
+
+            <StackPanel x:Name="ResetPasswordStep" Margin="0,10,0,0" Visibility="Collapsed">
+                <TextBlock Text="New password" Style="{StaticResource FormLabel}" />
+                <PasswordBox x:Name="NewPasswordBox" Style="{StaticResource PasswordInput}" AutomationProperties.Name="New password" />
+                <TextBlock Text="Type it again" Style="{StaticResource FormLabel}" />
+                <PasswordBox x:Name="ConfirmPasswordBox" Style="{StaticResource PasswordInput}" AutomationProperties.Name="Confirm new password" />
+            </StackPanel>
+
+            <TextBlock x:Name="ResetError" Style="{StaticResource ErrorText}" Margin="0,14,0,0" Visibility="Collapsed" />
+            <TextBlock x:Name="ResetInfo" Style="{StaticResource InfoText}" Margin="0,14,0,0" Visibility="Collapsed" />
+
+            <Button x:Name="ResetButton" Style="{StaticResource WideButton}" Margin="0,22,0,0" Click="Reset_Click">
+                <TextBlock x:Name="ResetButtonText" Text="Email me a reset link" />
+            </Button>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                <Button Style="{StaticResource LinkButton}" Content="Back to sign in" Click="BackToSignIn_Click" />
+                <Button x:Name="ResendLink" Style="{StaticResource LinkButton}" Content="Send a new link" Click="Resend_Click" Margin="22,0,0,0" Visibility="Collapsed" />
+            </StackPanel>
+        </StackPanel>
+        </Grid>
     </Grid>
 </Window>
